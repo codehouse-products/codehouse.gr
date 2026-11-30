@@ -60,7 +60,7 @@ jobs:
           printf 'Reviewed public version: %s\n' "$REVIEWED_COMMIT"
       - uses: actions/checkout@v4
         with:
-          ref: 84e7b4670be2ff0aedc532d54a00567b0766b664
+          ref: 9f25776e74993f8d55ec17716ad26a147a280599
           path: ops
           persist-credentials: false
       - uses: actions/checkout@v4

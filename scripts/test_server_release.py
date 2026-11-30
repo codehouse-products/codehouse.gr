@@ -126,6 +126,10 @@ class ReleaseManagerTests(unittest.TestCase):
         with self.assertRaisesRegex(release.ReleaseError, "duplicate"):
             self.manager().inspect(self.digest)
 
+    def test_santorini_landing_is_in_public_allowlist(self):
+        expected = "kataskevi-istoselidas-santorini/index.html"
+        self.assertEqual(release._safe_relative(expected), expected)
+
     def test_rejects_traversal_private_and_dot_paths_before_writes(self):
         for unsafe in ("../leads/x", "admin/config.php", ".env", "assets/../index.html",
                        "assets/.secret", "/index.html", "assets\\file.css"):

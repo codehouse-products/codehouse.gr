@@ -28,7 +28,7 @@ BACKUP_DIR = "/var/backups/codehouse-releases"
 PUBLIC_DIRS = frozenset({
     "assets", "blog", "en", "projects", "douleies", "contact", "prosfora",
     "aporrito", "services", "studio", "dimioyrgia-site", "dimiourgia-site",
-    "dorean-istoselida", "kataskevi-eshop", "seo", "qr-menu",
+    "dorean-istoselida", "kataskevi-eshop", "kataskevi-istoselidas-santorini", "seo", "qr-menu",
 })
 PUBLIC_FILES = frozenset({"index.html", "lead.php", "robots.txt", "sitemap.xml", "favicon.ico"})
 MAX_BYTES = 512 * 1024 * 1024

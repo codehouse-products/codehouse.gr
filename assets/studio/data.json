@@ -26,7 +26,8 @@
         "high-hope",
         "gerakos",
         "kc-travel",
-        "akri"
+        "akri",
+        "aethel"
       ],
       "image": "assets/studio/images/service-neon-web-design.webp",
       "seoTitle": {
@@ -441,6 +442,45 @@
       "mobileHeight": 740
     },
     {
+      "slug": "aethel",
+      "name": "AETHEL",
+      "domain": "aethel.gr",
+      "category": {
+        "el": "Future Health City · Νέα Μηχανιώνα, Θεσσαλονίκη",
+        "en": "Future Health City · Nea Michaniona, Thessaloniki"
+      },
+      "deliverable": {
+        "el": "Ιστότοπος",
+        "en": "Website"
+      },
+      "description": {
+        "el": "Σχεδιάσαμε την ιστοσελίδα του AETHEL, παρουσιάζοντας το όραμα ενός προορισμού υγείας και ευημερίας στη Νέα Μηχανιώνα Θεσσαλονίκης.",
+        "en": "We designed the AETHEL website to introduce its vision for a health and wellbeing destination in Nea Michaniona, Thessaloniki."
+      },
+      "url": "https://aethel.gr",
+      "goal": {
+        "el": "Να παρουσιαστεί το όραμα του AETHEL ως προορισμού υγείας και ανθρώπινης ευημερίας.",
+        "en": "Present AETHEL’s vision as a destination for health and human wellbeing."
+      },
+      "solution": {
+        "el": "Ιστότοπος που οργανώνει την παρουσίαση του οράματος, των τομέων φροντίδας και της τεχνολογίας.",
+        "en": "A website organising the presentation of its vision, care areas and technology."
+      },
+      "services": [
+        "web-design"
+      ],
+      "visible": true,
+      "caseStudyPath": null,
+      "cover": "assets/studio/images/project-aethel.svg",
+      "coverWidth": 819,
+      "coverHeight": 1024,
+      "gallery": [],
+      "coverAlt": {
+        "el": "AETHEL — Future Health City στη Νέα Μηχανιώνα",
+        "en": "AETHEL — Future Health City in Nea Michaniona"
+      }
+    },
+    {
       "slug": "codehouse",
       "name": "CODEHOUSE",
       "domain": "codehouse.gr",
@@ -547,11 +587,15 @@
       "apps",
       "ai",
       "booking",
-      "branding"
+      "branding",
+      "seo"
     ]
   },
   "pages": {
     "/": {
+      "seoFullTitle": {
+        "el": "Codehouse | Κατασκευή Ιστοσελίδων, E-shop & SEO"
+      },
       "seoTitle": {
         "el": "Κατασκευή Ιστοσελίδων, E-shop & Εφαρμογών",
         "en": "Web Design, E-commerce & Custom Software Studio in Greece"
@@ -577,8 +621,8 @@
         "en": "Website & Digital Project Portfolio"
       },
       "seoDescription": {
-        "el": "Ιστοσελίδες και ψηφιακά συστήματα που σχεδιάσαμε: High Hope στη Γλυφάδα, Gerakos, KC Travel και Akri στη Σαντορίνη.",
-        "en": "Explore websites and digital systems we designed for High Hope in Glyfada and Gerakos, KC Travel and Akri in Santorini."
+        "el": "Ιστοσελίδες και ψηφιακά συστήματα που σχεδιάσαμε για High Hope, Gerakos, KC Travel, Akri και AETHEL στη Θεσσαλονίκη.",
+        "en": "Explore digital projects for High Hope, Gerakos, KC Travel, Akri and AETHEL in Thessaloniki."
       }
     },
     "/contact/": {
@@ -590,6 +634,18 @@
         "el": "Πες μας για το project σου: ιστοσελίδα, e-shop, εφαρμογή ή αυτοματισμοί. Επικοινωνία στο hello@codehouse.gr ή στο +30 698 680 4138.",
         "en": "Discuss your website, e-shop, application or automation project. Contact hello@codehouse.gr or call +30 698 680 4138."
       }
+    },
+    "/kataskevi-istoselidas-santorini/": {
+      "seoTitle": {
+        "el": "Κατασκευή Ιστοσελίδας στη Σαντορίνη"
+      },
+      "seoFullTitle": {
+        "el": "Κατασκευή Ιστοσελίδας στη Σαντορίνη | Codehouse"
+      },
+      "seoDescription": {
+        "el": "Κατασκευή ιστοσελίδας στη Σαντορίνη για εστιατόρια, transfer, καταλύματα και καταστήματα. Γρήγορα, SEO-ready sites με online κρατήσεις."
+      },
+      "elOnly": true
     }
   },
   "homeProjects": [
@@ -604,6 +660,9 @@
     },
     {
       "slug": "akri"
+    },
+    {
+      "slug": "aethel"
     }
   ],
   "translations": {

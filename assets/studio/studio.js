@@ -62,13 +62,15 @@
         const r=await fetch('/lead.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         let data={};
         try{data=await r.json()}catch{}
-        if(r.ok&&data.ok&&data.saved&&data.mail===true){
-          status.textContent=english?'Message sent. We’ll be in touch.':'Το μήνυμα στάλθηκε. Θα επικοινωνήσουμε σύντομα.';
-          status.setAttribute('role','status');
-          form.reset();
+        const saved=r.ok&&data.ok&&data.saved;
+        if(saved&&(data.mail===true||(r.status===202&&data.mail===false))){
           window.dispatchEvent(new CustomEvent('studio:lead-accepted'));
-        }else if(r.status===202&&data.ok&&data.saved&&data.mail===false){
-          status.textContent=english?'Your message was saved, but email delivery could not be confirmed. Please also contact hello@codehouse.gr.':'Το μήνυμα αποθηκεύτηκε, αλλά η αποστολή email δεν επιβεβαιώθηκε. Επικοινώνησε και στο hello@codehouse.gr.';
+          if(data.mail===true){
+            status.textContent=english?'Message sent. We’ll be in touch.':'Το μήνυμα στάλθηκε. Θα επικοινωνήσουμε σύντομα.';
+            form.reset();
+          }else{
+            status.textContent=english?'Your message was saved, but email delivery could not be confirmed. Please also contact hello@codehouse.gr.':'Το μήνυμα αποθηκεύτηκε, αλλά η αποστολή email δεν επιβεβαιώθηκε. Επικοινώνησε και στο hello@codehouse.gr.';
+          }
           status.setAttribute('role','status');
         }else throw Error('submit');
       }catch{

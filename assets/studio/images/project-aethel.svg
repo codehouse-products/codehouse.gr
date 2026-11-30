@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 1024" role="img" aria-labelledby="title desc">
+  <title id="title">AETHEL — Future Health City</title>
+  <desc id="desc">A quiet, dark-toned project cover for AETHEL in Nea Michaniona, Thessaloniki.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#191a17"/>
+      <stop offset=".52" stop-color="#39372d"/>
+      <stop offset="1" stop-color="#121513"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".18" cy=".2" r=".85">
+      <stop offset="0" stop-color="#ceb88a" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ceb88a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" x2="1">
+      <stop stop-color="#d7c59b" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#d7c59b" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#d7c59b" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="819" height="1024" fill="url(#bg)"/>
+  <rect width="819" height="1024" fill="url(#glow)"/>
+  <circle cx="650" cy="270" r="204" fill="none" stroke="#d8c89f" stroke-opacity=".16"/>
+  <circle cx="650" cy="270" r="144" fill="none" stroke="#d8c89f" stroke-opacity=".24"/>
+  <circle cx="650" cy="270" r="5" fill="#e5d8b7"/>
+  <path d="M0 568C178 522 318 615 475 565s247-88 344-26" fill="none" stroke="url(#line)" stroke-width="2"/>
+  <path d="M0 608C190 560 314 654 493 607s245-75 326-37" fill="none" stroke="#d7c59b" stroke-opacity=".16"/>
+  <text x="72" y="136" fill="#e9e2d3" font-family="Georgia,serif" font-size="28" letter-spacing="11">A E T H E L</text>
+  <text x="72" y="759" fill="#f0eadf" font-family="Georgia,serif" font-size="66" letter-spacing="1">A future</text>
+  <text x="72" y="837" fill="#f0eadf" font-family="Georgia,serif" font-size="66" letter-spacing="1">health city.</text>
+  <path d="M72 884h150" stroke="#d7c59b" stroke-opacity=".75"/>
+  <text x="72" y="932" fill="#d9d0bd" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">NEA MICHANIONA · THESSALONIKI</text>
+</svg>

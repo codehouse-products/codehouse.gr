@@ -31,6 +31,7 @@ SENSITIVE_PATHS = (
     "/admin/backups.php.bak",
     "/admin/backups.php.old",
     "/admin/backups/",
+    "/admin/backups/.attempts.json",
     "/.env",
     "/.git/HEAD",
 )
@@ -54,10 +55,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fetch(path):
+def fetch(path, method="GET"):
     request = urllib.request.Request(
         BASE_URL + path,
-        method="GET",
+        method=method,
         headers={"User-Agent": "Codehouse-admin-security-check/1.0"},
     )
     try:
@@ -65,7 +66,7 @@ def fetch(path):
     except urllib.error.HTTPError as error:
         response = error
     with response:
-        body = response.read(512 * 1024)
+        body = b"" if method == "HEAD" else response.read(512 * 1024)
         return (
             response.status,
             response.headers.get("Content-Type", ""),
@@ -78,7 +79,7 @@ def main():
     failed = False
     for path in SENSITIVE_PATHS:
         try:
-            status, _, _, _ = fetch(path)
+            status, _, _, _ = fetch(path, method="HEAD")
         except Exception as exc:
             print(f"{path} | ERROR | {type(exc).__name__}")
             failed = True

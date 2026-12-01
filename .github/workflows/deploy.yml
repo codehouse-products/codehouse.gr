@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Inspect the server first; apply publishes the reviewed release
+        description: Inspect, publish the reviewed release, or protect admin config URLs
         type: choice
         required: true
         default: inspect
         options:
           - inspect
           - apply
+          - protect-admin-config
       site_commit:
         description: Optional reviewed commit SHA; leave empty for the latest reviewed public release
         type: string
@@ -29,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Resolve and validate the reviewed release
+        if: inputs.operation != 'protect-admin-config'
         id: review
         shell: bash
         env:
@@ -60,7 +62,7 @@ jobs:
           printf 'Reviewed public version: %s\n' "$REVIEWED_COMMIT"
       - uses: actions/checkout@v4
         with:
-          ref: 9f25776e74993f8d55ec17716ad26a147a280599
+          ref: 88b10b8d58a0b931bbeeb64969f729a92f744a68
           path: ops
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -68,29 +70,41 @@ jobs:
           ref: ${{ steps.review.outputs.commit }}
           path: site
           persist-credentials: false
+        if: inputs.operation != 'protect-admin-config'
+      - name: Test admin security rules
+        if: inputs.operation == 'protect-admin-config'
+        working-directory: ops
+        run: python3 -m unittest scripts.test_server_privacy -v
       - name: Verify the reviewed website
+        if: inputs.operation != 'protect-admin-config'
         working-directory: site
         run: |
           python3 scripts/check_public_site.py
           python3 scripts/test_contact_intro.py
           php -l lead.php
           python3 scripts/test_lead.py
-      - name: Package public files only
+      - name: Package release payload
         id: package
         shell: bash
         env:
           SITE_RELEASE_COMMIT: ${{ steps.review.outputs.commit }}
+          SITE_RELEASE_OPERATION: ${{ inputs.operation }}
         run: |
           set -euo pipefail
           mkdir -p upload
-          python3 ops/scripts/build_site_release.py \
-            --source site \
-            --commit "$SITE_RELEASE_COMMIT" \
-            --output upload/site-release.tar.gz
-          cp ops/scripts/server_release.py ops/scripts/server_release_prerequisites.py \
-            ops/scripts/server_privacy.py upload/
+          if [[ "$SITE_RELEASE_OPERATION" == "protect-admin-config" ]]; then
+            cp ops/scripts/server_privacy.py upload/
+            echo "sha256=" >> "$GITHUB_OUTPUT"
+          else
+            python3 ops/scripts/build_site_release.py \
+              --source site \
+              --commit "$SITE_RELEASE_COMMIT" \
+              --output upload/site-release.tar.gz
+            cp ops/scripts/server_release.py ops/scripts/server_release_prerequisites.py \
+              ops/scripts/server_privacy.py upload/
+            echo "sha256=$(sha256sum upload/site-release.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
           chmod 600 upload/*
-          echo "sha256=$(sha256sum upload/site-release.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Stage outside the public website
         uses: appleboy/scp-action@v1
         with:
@@ -103,7 +117,7 @@ jobs:
           overwrite: true
           rm: false
           command_timeout: 5m
-      - name: Inspect or apply the verified release
+      - name: Inspect, protect, or apply
         uses: appleboy/ssh-action@v1
         env:
           SITE_RELEASE_OPERATION: ${{ inputs.operation }}
@@ -116,4 +130,11 @@ jobs:
           command_timeout: 5m
           script: |
             set -eu
-            python3 /var/lib/codehouse-release-incoming/server_release.py
+            if [ "$SITE_RELEASE_OPERATION" = "protect-admin-config" ]; then
+              SITE_OPERATION=protect python3 /var/lib/codehouse-release-incoming/server_privacy.py
+            else
+              python3 /var/lib/codehouse-release-incoming/server_release.py
+            fi
+      - name: Verify live admin security paths
+        if: inputs.operation == 'protect-admin-config'
+        run: python3 ops/scripts/test_public_admin_security.py

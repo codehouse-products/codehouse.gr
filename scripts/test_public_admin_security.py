@@ -3,6 +3,7 @@
 
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -33,7 +34,19 @@ SENSITIVE_PATHS = (
     "/.env",
     "/.git/HEAD",
 )
-ADMIN_LOGIN_PATHS = ("/admin/", "/admin/index.php", "/admin/dashboard.php")
+ADMIN_LOGIN_PATHS = ("/admin/", "/admin/index.php")
+AUTH_GATED_PATHS = (
+    "/admin/backups.php",
+    "/admin/contact_editor.php",
+    "/admin/dashboard.php",
+    "/admin/images.php",
+    "/admin/info_editor.php",
+    "/admin/layout_editor.php",
+    "/admin/menu_editor.php",
+    "/admin/site_images.php",
+    "/admin/sites.php",
+    "/admin/text_editor.php",
+)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -53,14 +66,19 @@ def fetch(path):
         response = error
     with response:
         body = response.read(512 * 1024)
-        return response.status, response.headers.get("Content-Type", ""), body
+        return (
+            response.status,
+            response.headers.get("Content-Type", ""),
+            body,
+            response.headers.get("Location", ""),
+        )
 
 
 def main():
     failed = False
     for path in SENSITIVE_PATHS:
         try:
-            status, _, _ = fetch(path)
+            status, _, _, _ = fetch(path)
         except Exception as exc:
             print(f"{path} | ERROR | {type(exc).__name__}")
             failed = True
@@ -71,7 +89,7 @@ def main():
 
     for path in ADMIN_LOGIN_PATHS:
         try:
-            status, content_type, body = fetch(path)
+            status, content_type, body, _ = fetch(path)
         except Exception as exc:
             print(f"{path} | ERROR | {type(exc).__name__}")
             failed = True
@@ -87,8 +105,26 @@ def main():
                 or not login_page or source_leak or directory_listing):
             failed = True
 
+    for path in AUTH_GATED_PATHS:
+        try:
+            status, _, body, location = fetch(path)
+        except Exception as exc:
+            print(f"{path} | ERROR | {type(exc).__name__}")
+            failed = True
+            continue
+        login_target = urllib.parse.urljoin(BASE_URL + path, location)
+        redirected_to_login = (
+            status in (301, 302, 303, 307, 308)
+            and urllib.parse.urlsplit(login_target).path == "/admin/index.php"
+        )
+        source_leak = b"<?php" in body
+        print(f"{path} | HTTP {status} | login-redirect={redirected_to_login} "
+              f"| PHP-source={source_leak}")
+        if not redirected_to_login or source_leak:
+            failed = True
+
     try:
-        status, _, _ = fetch("/")
+        status, _, _, _ = fetch("/")
     except Exception as exc:
         print(f"/ | ERROR | {type(exc).__name__}")
         failed = True

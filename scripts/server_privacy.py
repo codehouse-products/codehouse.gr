@@ -23,6 +23,23 @@ location ^~ /scripts/ { return 404; }
 location ^~ /attached_assets/ { return 404; }
 location ^~ /docs/ { return 404; }
 location ~ /\.(?!well-known/) { return 404; }
+location ~* (?:~|\.(?:bak|old|orig|save|backup|swp|swo|tmp|temp|zip|sql|sqlite3?|db|log|ini|env|conf|config|dump|tar|gz|pem|key|crt|cer|p12|pfx|der)|\.php\.(?:txt|inc|source)|\.(?:phtml|phps|inc))$ { return 404; }
+location ~* ^/admin/.*\.(?:json5?|jsonl|ya?ml|toml|ini|conf|config|xml)(?:$|[~.]) { return 404; }
+location ~* (?:^|/)[^/]*(?:credential|secret|password|token|api[-_]?key|private[-_]?key)[^/]*\.(?:json|ya?ml|toml|ini|conf|config|txt|php|inc)(?:$|[~.]) { return 404; }
+location = /admin/config.php { return 404; }
+location = /main.py { return 404; }
+location = /pyproject.toml { return 404; }
+location = /uv.lock { return 404; }
+location = /replit.md { return 404; }
+location = /router.php { return 404; }
+location = /nginx-private.conf { return 404; }
+location = /nginx-perf.conf { return 404; }
+"""
+PREVIOUS_EMBEDDED_RULES = r"""location ^~ /leads/ { return 404; }
+location ^~ /scripts/ { return 404; }
+location ^~ /attached_assets/ { return 404; }
+location ^~ /docs/ { return 404; }
+location ~ /\.(?!well-known/) { return 404; }
 location ~* \.(jsonl|log|env|sql|sqlite|ini|bak)$ { return 404; }
 location = /main.py { return 404; }
 location = /pyproject.toml { return 404; }
@@ -266,7 +283,8 @@ def private_collision(node, selectors):
     protected_dirs = {"/leads/", "/scripts/", "/attached_assets/", "/docs/",
                       "/.git/", "/.github/", "/.agents/"}
     protected_exact = {"/main.py", "/pyproject.toml", "/uv.lock", "/replit.md",
-                       "/router.php", "/nginx-private.conf", "/nginx-perf.conf"}
+                       "/router.php", "/nginx-private.conf", "/nginx-perf.conf",
+                       "/admin/config.php"}
     same = selector in selectors
     path = selector[-1] if selector else ""
     allowed_path_selector = (len(selector) == 1 or
@@ -474,9 +492,14 @@ class PrivacyManager:
             raise PrivacyError("privacy snippet path must not be a symlink")
         snippet_content = private_rules(self.rules_path)[0].encode("utf-8")
         old_snippet = snippet.read_bytes() if snippet.exists() else None
-        if old_snippet is not None and old_snippet != snippet_content:
+        previous_snippet = None
+        if self.rules_path is None:
+            previous_snippet = (
+                PREVIOUS_EMBEDDED_RULES.rstrip() + "\n" + EXTRA_LOCATIONS
+            ).encode("utf-8")
+        if old_snippet is not None and old_snippet not in (snippet_content, previous_snippet):
             raise PrivacyError("existing privacy snippet differs from reviewed rules")
-        if not changes:
+        if not changes and old_snippet == snippet_content:
             if old_snippet is None:
                 raise PrivacyError("active privacy include is missing")
             self._command([nginx, "-t"])

@@ -17,7 +17,10 @@ location ^~ /scripts/ { return 404; }
 location ^~ /attached_assets/ { return 404; }
 location ^~ /docs/ { return 404; }
 location ~ /\\.(?!well-known/) { return 404; }
-location ~* \\.(jsonl|log|env|sql|sqlite|ini|bak)$ { return 404; }
+location ~* (?:~|\\.(?:bak|old|orig|save|backup|swp|swo|tmp|temp|zip|sql|sqlite3?|db|log|ini|env|conf|config|dump|tar|gz|pem|key|crt|cer|p12|pfx|der)|\\.php\\.(?:txt|inc|source)|\\.(?:phtml|phps|inc))$ { return 404; }
+location ~* ^/admin/.*\\.(?:json5?|jsonl|ya?ml|toml|ini|conf|config|xml)(?:$|[~.]) { return 404; }
+location ~* (?:^|/)[^/]*(?:credential|secret|password|token|api[-_]?key|private[-_]?key)[^/]*\\.(?:json|ya?ml|toml|ini|conf|config|txt|php|inc)(?:$|[~.]) { return 404; }
+location = /admin/config.php { return 404; }
 location = /main.py { return 404; }
 location = /pyproject.toml { return 404; }
 location = /uv.lock { return 404; }
@@ -35,6 +38,40 @@ def server(name="www.codehouse.gr", root=privacy.ROOT, extra=""):
 
 
 class ParserTests(unittest.TestCase):
+    def test_config_and_sensitive_suffix_rules_are_deny_only(self):
+        rules, selectors = privacy.private_rules(None)
+        nodes = privacy.parse(rules)
+        actions = {
+            tuple(privacy.value(node)[1:]):
+                tuple(tuple(privacy.value(child)) for child in node.children)
+            for node in nodes
+        }
+        self.assertIn(("=", "/admin/config.php"), selectors)
+        self.assertIn(("=", "/admin/config.php"), actions)
+        self.assertIn(("return", "404"), actions[("=", "/admin/config.php")])
+        suffix_rules = [selector[1] for selector in selectors if selector[0] == "~*"]
+        self.assertTrue(any("old" in rule for rule in suffix_rules))
+        self.assertTrue(any("zip" in rule for rule in suffix_rules))
+        self.assertTrue(any("sql" in rule for rule in suffix_rules))
+        import re
+        sensitive_paths = (
+            "/admin/config.php.old", "/admin/config.php~", "/admin/config.php.bak",
+            "/admin/config.php.zip", "/admin/config.php.sql", "/admin/config.php.ini",
+            "/admin/config.php.pem", "/admin/config.php.inc", "/admin/config.phps",
+            "/admin/config.phtml", "/admin/backups/.attempts.json",
+            "/admin/database.yaml", "/assets/credentials.json",
+            "/private/api-key.conf",
+        )
+        for path in sensitive_paths:
+            self.assertTrue(
+                any(re.search(rule, path, re.IGNORECASE) for rule in suffix_rules),
+                path,
+            )
+        self.assertTrue(all(
+            tuple(privacy.value(child)) == ("return", "404")
+            for node in nodes for child in node.children
+        ))
+
     def test_tokenizer_handles_comments_quotes_and_regex(self):
         text = '''http { # comment
           server { server_name "www.codehouse.gr"; root /home/websites/artivoai.com;
@@ -197,6 +234,35 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(self.backups.stat().st_mode & 0o777, 0o700)
         self.assertTrue(all(file.stat().st_mode & 0o777 == 0o600
                             for file in self.backups.glob("*.bak")))
+
+    def test_protect_upgrades_only_the_known_previous_snippet(self):
+        server_text = (
+            "server {\n"
+            f" include {self.snippet};\n"
+            " server_name www.codehouse.gr;\n"
+            f" root {privacy.ROOT};\n"
+            " location / { try_files $uri $uri/ =404; }\n"
+            "}\n"
+        )
+        site = self.write_site(content=server_text)
+        previous = (
+            privacy.PREVIOUS_EMBEDDED_RULES.rstrip() + "\n" +
+            privacy.EXTRA_LOCATIONS
+        ).encode("utf-8")
+        self.snippet.parent.mkdir(parents=True, exist_ok=True)
+        self.snippet.write_bytes(previous)
+
+        manager = privacy.PrivacyManager(
+            nginx_root=self.nginx, backup_dir=self.backups, rules_path=None,
+            command_runner=self.runner, nginx_bin=self.nginx_binary,
+            uid_getter=lambda: 0, include_path=str(self.snippet),
+        )
+        self.assertEqual(manager.protect(), 1)
+        self.assertEqual(self.snippet.read_bytes(),
+                         privacy.private_rules(None)[0].encode("utf-8"))
+        self.assertEqual(site.read_text(encoding="utf-8"), server_text)
+        self.assertEqual(len(self.commands), 2)
+        self.assertTrue(list(self.backups.glob("*.bak")))
 
     def test_unsafe_existing_collision_aborts_before_writes(self):
         path = self.write_site(extra="location ^~ /leads/ { proxy_pass http://private; }\n")
